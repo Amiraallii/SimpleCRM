@@ -1,0 +1,292 @@
+﻿@model SimpleCRM.Web.ViewModels.CustomerRequest.RequestDetailsViewModel
+
+@{
+    ViewData["Title"] = "Request Details";
+    var request = Model.Request;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>Request Details</h2>
+
+            <p class="text-muted mb-0">
+                Request #@request.Id
+            </p>
+        </div>
+
+        <a asp-action="Index"
+               class="btn btn-outline-secondary">
+            Back to Requests
+        </a>
+
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="mb-4">@request.Title</h4>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-4">
+
+                    <label class="text-muted small">
+                        Customer
+                    </label>
+
+                    <h6>@request.CustomerName</h6>
+
+                    <a asp-controller="Customer"
+                           asp-action="Details"
+                           asp-route-id="@request.CustomerId">
+                        View Customer
+                    </a>
+
+                </div>
+
+                <div class="col-md-6 mb-4">
+
+                    <label class="text-muted small">
+                        Registered By
+                    </label>
+
+                    <h6>@request.CreatedByName</h6>
+
+                </div>
+
+                <div class="col-md-6 mb-4">
+
+                    <label class="text-muted small">
+                        Registration Date
+                    </label>
+
+                    <h6>
+                        @request.CreatedAt.ToLocalTime()
+                        .ToString("yyyy-MM-dd HH:mm")
+                    </h6>
+
+                </div>
+
+                <div class="col-md-6 mb-4">
+
+                    <label class="text-muted small">
+                        Current Status
+                    </label>
+
+                    <h6>@request.Status</h6>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label class="text-muted small">
+                        Description
+                    </label>
+
+                    <div class="border rounded p-3 bg-light">
+                        @request.Description
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        @if (Model.CanChangeStatus)
+        {
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Update Request Status</h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form asp-action="UpdateStatus"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="requestId"
+                           value="@request.Id" />
+
+                    <div class="row align-items-end">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                New Status
+                            </label>
+
+                            <select name="status"
+                                    class="form-select">
+
+                                @foreach (var status in Model.AvailableStatuses)
+                                {
+                                    <option value="@status"
+                                            selected="@(status == Model.SelectedStatus)">
+                                        @status
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Update Status
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+        }
+    </div>
+    
+    <!-- Comment History -->
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">Comments & Activity History</h5>
+
+            <span class="badge bg-primary">
+                @Model.Comments.Count Comments
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            @if (!Model.Comments.Any())
+            {
+                <div class="text-center text-muted py-4">
+                    <p class="mb-0">
+                        No comments have been added to this request yet.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <div class="border rounded p-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                <strong>
+                                    @comment.UserFullName
+                                </strong>
+
+                                <small class="text-muted">
+                                    @comment.CreatedAt.ToLocalTime()
+                                    .ToString("yyyy-MM-dd HH:mm")
+                                </small>
+
+                            </div>
+
+                            <div style="white-space: pre-wrap; overflow-wrap: anywhere;">@comment.Content</div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Add New Comment -->
+    @if (Model.CanAddComment)
+    {
+        <div class="card shadow-sm mt-4 mb-4">
+
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Add a Comment</h5>
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="AddComment"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="requestId"
+                           value="@Model.Request.Id" />
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Your Note
+                        </label>
+
+                        <textarea name="content"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="3000"
+                                  required
+                                  placeholder="Write an update or note about this request..."></textarea>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Add Comment
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    }
+
+</div>

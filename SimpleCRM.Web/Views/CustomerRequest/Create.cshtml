@@ -1,0 +1,122 @@
+﻿@model SimpleCRM.Web.ViewModels.CustomerRequest.CreateRequestViewModel
+
+@{
+    ViewData["Title"] = "New Customer Request";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>New Customer Request</h2>
+
+        <p class="text-muted">
+            Register a new request for an existing customer.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="CustomerId"
+                           class="form-label">
+                        Select Customer
+                    </label>
+
+                    <select asp-for="CustomerId"
+                            asp-items="Model.Customers"
+                            class="form-select">
+
+                        <option value="0">
+                            -- Select a customer --
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="CustomerId"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Title"
+                           class="form-label">
+                        Request Title
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Enter request title" />
+
+                    <span asp-validation-for="Title"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Description"
+                           class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="5"
+                                  placeholder="Describe the customer's request...">
+                    </textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Initial Status:</strong> New
+
+                        <br />
+
+                        <small>
+                            The current logged-in employee will
+                            automatically be registered as the
+                            request creator.
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Register Request
+                        </button>
+
+                        <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }

@@ -1,0 +1,209 @@
+﻿@model SimpleCRM.Web.ViewModels.Customer.CustomerDetailsViewModel
+
+@{
+    ViewData["Title"] = "Customer Details";
+    var customer = Model.Customer;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>Customer Details</h2>
+
+            <p class="text-muted mb-0">
+                @customer.FullName
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-controller="CustomerRequest"
+                   asp-action="Create"
+                   asp-route-customerId="@customer.Id"
+                   class="btn btn-success">
+                New Request
+            </a>
+
+            <a asp-action="Edit"
+                   asp-route-id="@customer.Id"
+                   class="btn btn-primary">
+                Edit Customer
+            </a>
+
+            <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                Back
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Customer Information -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Customer Information</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">
+                        Full Name
+                    </label>
+                    <h6>@customer.FullName</h6>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">
+                        Phone Number
+                    </label>
+                    <h6>@customer.PhoneNumber</h6>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">
+                        Email
+                    </label>
+                    <h6>@(customer.Email ?? "-")</h6>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="text-muted small">
+                        Company
+                    </label>
+                    <h6>@(customer.CompanyName ?? "-")</h6>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label class="text-muted small">
+                        Address
+                    </label>
+                    <p>@(customer.Address ?? "-")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Status
+                    </label>
+
+                    @if (customer.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Total Requests
+                    </label>
+                    <h5>@customer.RequestCount</h5>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Request History -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between">
+
+            <h5 class="mb-0">Customer Request History</h5>
+
+            <span class="badge bg-primary">
+                @Model.Requests.Count Requests
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Registered By</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Comments</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Requests.Any())
+                        {
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted py-4">
+                                    This customer has no registered requests.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var request in Model.Requests)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>@request.Title</strong>
+                                    </td>
+
+                                    <td>@request.CreatedByName</td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @request.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @request.CreatedAt.ToLocalTime()
+                                        .ToString("yyyy-MM-dd HH:mm")
+                                    </td>
+
+                                    <td>@request.CommentCount</td>
+
+                                    <td>
+                                        <a asp-controller="CustomerRequest"
+                                               asp-action="Details"
+                                               asp-route-id="@request.Id"
+                                               class="btn btn-sm btn-outline-primary">
+                                            Details
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

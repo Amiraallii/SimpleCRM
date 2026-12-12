@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SimpleCRM.Application/SimpleCRM.Application.csproj" />
+  <Project Path="SimpleCRM.Infrastructure/SimpleCRM.Infrastructure.csproj" />
+  <Project Path="SimpleCRM.Web/SimpleCRM.Web.csproj" />
+</Solution>
